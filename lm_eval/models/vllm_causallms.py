@@ -204,7 +204,7 @@ class VLLM(TemplateLM):
         from transformers import AutoConfig
 
         self._config = AutoConfig.from_pretrained(
-            pretrained, trust_remote_code=trust_remote_code, revision=revision
+            pretrained, trust_remote_code=trust_remote_code, revision=revision, config_format="mistral"
         )
         self.tokenizer = get_tokenizer(
             tokenizer if tokenizer else pretrained,
