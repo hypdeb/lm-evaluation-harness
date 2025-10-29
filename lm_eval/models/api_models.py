@@ -406,7 +406,7 @@ class TemplateAPI(TemplateLM):
             return [string]
         elif self.tokenizer_backend == "huggingface":
             # by default for CausalLM - false or self.add_bos_token is set
-        if not add_special_tokens:
+            if not add_special_tokens:
                 add_special_tokens = False or self.add_bos_token
             try:
                 encoding: Union[List[List[int]], List[int]] = self.tokenizer(
