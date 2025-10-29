@@ -201,13 +201,6 @@ class VLLM(TemplateLM):
                 "Found 'gemma' in model name, a BOS token will be used as Gemma series models underperform without it."
             )
 
-        from transformers import AutoConfig
-
-        raise RuntimeError("Sanity check.")
-        print("kwargs:", self.model_args)
-        self._config = AutoConfig.from_pretrained(
-            pretrained, trust_remote_code=trust_remote_code, revision=revision, config_format="mistral"
-        )
         self.tokenizer = get_tokenizer(
             tokenizer if tokenizer else pretrained,
             tokenizer_mode=tokenizer_mode,
@@ -215,7 +208,7 @@ class VLLM(TemplateLM):
             revision=tokenizer_revision,
             add_bos_token=add_bos_token,
         )
-        self.tokenizer = configure_pad_token(self.tokenizer, model_config=self._config)
+        self.tokenizer = configure_pad_token(self.tokenizer)
         self.chat_template_args = chat_template_args or {}
         self.enable_thinking = self.chat_template_args.pop(
             "enable_thinking", enable_thinking
@@ -287,16 +280,7 @@ class VLLM(TemplateLM):
         if self.data_parallel_size <= 1:
             return self.model.llm_engine.model_config.max_model_len
         else:
-            seqlen_config_attrs = ("n_positions", "max_position_embeddings", "n_ctx")
-            for attr in seqlen_config_attrs:
-                if hasattr(self._config, attr):
-                    return getattr(self._config, attr)
-            if hasattr(self.tokenizer, "model_max_length"):
-                if self.tokenizer.model_max_length == 1000000000000000019884624838656:
-                    return self._DEFAULT_MAX_LENGTH
-                return self.tokenizer.model_max_length
-            return self._DEFAULT_MAX_LENGTH
-
+            raise NotImplementedError("requires transformers, doesnt' work, removed.")
     @property
     def max_gen_toks(self):
         return self._max_gen_toks
